@@ -1,0 +1,9 @@
+[project]
+name = "nova-ai-cloudflare-backend"
+version = "1.0.0"
+description = "NOVA AI backend on Cloudflare Python Workers"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]
