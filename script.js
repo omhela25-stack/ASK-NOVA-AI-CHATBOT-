@@ -1,7 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const state = { name: localStorage.getItem('nova_name') || '', messages: [], busy: false, recorder: null, chunks: [] };
 const API_KEY = 'nova_backend_url';
-const cleanBase = () => (localStorage.getItem(API_KEY) || '').trim().replace(/\/$/, '');
+const DEFAULT_API_URL = 'https://ask-nova-ai-chatbottt.yashhela25.workers.dev';
+const cleanBase = () => (localStorage.getItem(API_KEY) || DEFAULT_API_URL).trim().replace(/\/$/, '');
 
 function showApp(){
   $('onboarding').classList.toggle('hidden', !!state.name);
@@ -37,9 +38,9 @@ async function sendMessage(text){
   addMessage('user',prompt); $('message-input').value=''; $('message-input').style.height='auto';
   state.busy=true; $('send-button').disabled=true; setStatus('✦ NOVA is thinking...');
   try{
-    const response=await fetch(`${cleanBase()}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:state.messages.map(({role,content})=>({role,content})),user_name:state.name,provider:'groq',model:chooseModel(prompt)})});
-    const data=await response.json(); if(!response.ok)throw new Error(data.detail||`Request failed (${response.status})`);
-    addMessage('assistant',data.answer||'I could not generate a response.',data.model||'Groq'); setStatus(`Connected · ${data.model||'Groq'}`);
+    const response=await fetch(`${cleanBase()}/api/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:state.messages.map(({role,content})=>({role,content})),user_name:state.name,provider:'groq',model:chooseModel(prompt)})});
+    const data=await response.json(); if(!response.ok)throw new Error(data.error||data.detail||`Request failed (${response.status})`);
+    addMessage('assistant',data.reply||data.answer||'I could not generate a response.',data.model||'Groq'); setStatus(`Connected · ${data.model||'Groq'}`);
   }catch(err){addMessage('assistant',`I couldn't reach the NOVA server. ${err.message}\n\nCheck your backend URL and make sure the API is running.`,'Connection');setStatus('Connection issue');}
   finally{state.busy=false;$('send-button').disabled=false;$('message-input').focus();}
 }
@@ -56,6 +57,6 @@ $('save-settings').addEventListener('click',()=>{const url=$('api-url').value.tr
 $('mic-button').addEventListener('click',async()=>{
   if(state.recorder&&state.recorder.state==='recording'){state.recorder.stop();$('mic-button').textContent='🎙';setStatus('Transcribing your recording...');return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setStatus('Voice recording is not supported in this browser.');return;}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});state.chunks=[];state.recorder=new MediaRecorder(stream);state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data)};state.recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());try{const form=new FormData();form.append('file',new Blob(state.chunks,{type:state.recorder.mimeType||'audio/webm'}),'nova-recording.webm');const res=await fetch(`${cleanBase()}/transcribe`,{method:'POST',body:form});const data=await res.json();if(!res.ok)throw new Error(data.detail||'Transcription failed');$('message-input').value=data.transcript||'';$('message-input').focus();setStatus('Voice transcribed. Press send when ready.');}catch(err){setStatus(`Voice transcription failed: ${err.message}`)}};state.recorder.start();$('mic-button').textContent='⏹';setStatus('Recording... click the microphone again to stop.');}catch(err){setStatus(`Microphone permission error: ${err.message}`)}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});state.chunks=[];state.recorder=new MediaRecorder(stream);state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data)};state.recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());try{const audioBlob=new Blob(state.chunks,{type:state.recorder.mimeType||'audio/webm'});const buffer=await audioBlob.arrayBuffer();const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);const audioBase64=btoa(binary);const res=await fetch(`${cleanBase()}/api/transcribe`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio_base64:audioBase64,content_type:audioBlob.type,filename:'nova-recording.webm'})});const data=await res.json();if(!res.ok)throw new Error(data.error||data.detail||'Transcription failed');$('message-input').value=data.text||data.transcript||'';$('message-input').focus();setStatus('Voice transcribed. Press send when ready.');}catch(err){setStatus(`Voice transcription failed: ${err.message}`)}};state.recorder.start();$('mic-button').textContent='⏹';setStatus('Recording... click the microphone again to stop.');}catch(err){setStatus(`Microphone permission error: ${err.message}`)}
 });
 showApp();
