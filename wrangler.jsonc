@@ -1,7 +1,6 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nova-ai-backend",
+  "name": "ask-nova-ai-chatbottt",
   "main": "src/entry.py",
-  "compatibility_date": "2026-12-02",
+  "compatibility_date": "<keep your existing date>",
   "compatibility_flags": ["python_workers"]
 }
