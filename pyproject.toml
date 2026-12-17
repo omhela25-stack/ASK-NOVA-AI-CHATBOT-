@@ -3,3 +3,9 @@ name = "nova-ai-cloudflare-backend"
 version = "1.0.0"
 requires-python = ">=3.11"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+]
