@@ -1,9 +1,5 @@
 [project]
 name = "nova-ai-cloudflare-backend"
 version = "1.0.0"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = []
-[dependency-groups]
-dev = ["pytest"]
-test = ["pytest"]
-
