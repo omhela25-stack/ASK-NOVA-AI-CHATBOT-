@@ -1,5 +1,6 @@
 import json
 import base64
+from urllib.parse import urlsplit
 from workers import WorkerEntrypoint, Response, fetch
 
 GENERAL_MODEL = "openai/gpt-oss-120b"
@@ -29,7 +30,7 @@ def choose_model(prompt):
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         method = request.method
-        path = request.url.split("?")[0].rstrip("/") or "/"
+        path = urlsplit(request.url).path.rstrip("/") or "/"
 
         if method == "OPTIONS":
             return Response("", status=204, headers={
