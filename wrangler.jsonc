@@ -1,6 +1,8 @@
+
 {
   "name": "ask-nova-ai-chatbottt",
   "main": "src/entry.py",
-  "compatibility_date": "<keep your existing date>",
+  "compatibility_date": "2026-12-17",
   "compatibility_flags": ["python_workers"]
 }
+
